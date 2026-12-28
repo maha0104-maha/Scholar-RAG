@@ -14,7 +14,7 @@ from urllib.parse import unquote
 import requests
 from fastapi import FastAPI, HTTPException, Request
 from fastapi.concurrency import run_in_threadpool
-from fastapi.middleware.trustedhost import TrustedHostMiddleware
+from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import Response, StreamingResponse
 from pydantic import BaseModel, Field
 
@@ -30,10 +30,13 @@ ARXIV_ID = re.compile(r"(\d{4}\.\d{4,5})(v\d+)?")
 library = engine.Library()
 app = FastAPI(title="ScholarRAG API", version="3.0")
 
-# On a local run only local host names are accepted (protects against DNS rebinding).
-if os.getenv("HOST", "127.0.0.1") in ("127.0.0.1", "localhost"):
-    app.add_middleware(TrustedHostMiddleware, allowed_hosts=["127.0.0.1", "localhost", "testserver"])
-
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["*"],
+    allow_credentials=False,
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
 
 class Options(BaseModel):
     options: Dict[str, Any] = Field(default_factory=dict)
