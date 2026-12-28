@@ -1,3 +1,5 @@
+const BASE_URL = (import.meta.env.VITE_API_URL || "").replace(/\/$/, "");
+
 export const store = {
   get(key, fallback) {
     try { return JSON.parse(localStorage.getItem("studio." + key)) ?? fallback; } catch { return fallback; }
@@ -24,7 +26,7 @@ async function failure(res) {
 }
 
 export async function api(keys, path, init = {}) {
-  const res = await fetch(path, { ...init, headers: headers(keys, init.headers) });
+  const res = await fetch(`${BASE_URL}${path}`, { ...init, headers: headers(keys, init.headers) });
   if (!res.ok) throw await failure(res);
   return res.json();
 }
@@ -32,9 +34,8 @@ export async function api(keys, path, init = {}) {
 export const post = (keys, path, body) =>
   api(keys, path, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) });
 
-/** POSTs and reads server-sent events: "stage" updates, then one "result". */
 export async function stream(keys, path, body, onStage) {
-  const res = await fetch(path, { method: "POST", headers: headers(keys, { "content-type": "application/json" }), body: JSON.stringify(body) });
+  const res = await fetch(`${BASE_URL}${path}`, { method: "POST", headers: headers(keys, { "content-type": "application/json" }), body: JSON.stringify(body) });
   if (!res.ok) throw await failure(res);
   const reader = res.body.getReader();
   const decoder = new TextDecoder();
